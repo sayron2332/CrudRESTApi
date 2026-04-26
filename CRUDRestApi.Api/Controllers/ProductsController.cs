@@ -1,23 +1,27 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using CRUDRestApi.Core.Interfaces.IServices;
+using CRUDRestApi.Core.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CRUDRestApi.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProductsController : ControllerBase
+    public class ProductsController(IProductService productService) : ControllerBase
     {
+        private readonly IProductService _productService = productService;
         [HttpGet]
-        public IActionResult GetAll(int pageIndex = 1)
+        public async Task<IActionResult> GetAll(int pageIndex = 1)
         {
-
-            return Ok();
+            var result = await _productService.GetProducts(pageIndex);
+            return Ok(result);
         }
 
         [HttpGet("{id:int}")]
-        public IActionResult Get(int id)
+        public async Task<IActionResult> Get(int id)
         {
-            return Ok();
+            var result = await _productService.GetById(id);
+            return Ok(result);
         }
     }
 }
