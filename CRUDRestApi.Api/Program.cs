@@ -1,5 +1,6 @@
-using CRUDRestApi.Infrastructure;
+using CRUDRestApi.Api.Middlewares;
 using CRUDRestApi.Core;
+using CRUDRestApi.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,7 +15,7 @@ string? connString = builder.Configuration.GetConnectionString("DefaultConnectio
 builder.Services.AddAppDbContext(connString!);
 builder.Services.AddGenericRepository();
 builder.Services.AddCoreServices();
-
+builder.Services.AddAutoMappers();
 builder.Services.Configure<RouteOptions>(options =>
 {
     options.LowercaseUrls = true;
@@ -23,7 +24,8 @@ builder.Services.Configure<RouteOptions>(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseMiddleware<ExceptionMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

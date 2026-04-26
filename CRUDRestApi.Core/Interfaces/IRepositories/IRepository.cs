@@ -7,11 +7,11 @@ namespace CRUDRestApi.Core.Interfaces
     {
         Task Save();
         Task<TEntity?> GetItemBySpec(ISpecification<TEntity> specification);
-        IQueryable<TEntity> ApplySpecification(ISpecification<TEntity> specification);
-        Task<TEntity?> GetById(object id);
+        Task<IEnumerable<TEntity>> GetListBySpec(ISpecification<TEntity> specification);
+        Task<TEntity?> GetById(int id);
         Task Insert(TEntity entity);
         Task Delete(object id);
-        Task Delete(TEntity entityToDelete);
-        Task Update(TEntity ententityToUpdate);
+        public void Delete(TEntity entity);
+        public void Update(TEntity entity);
     }
 }

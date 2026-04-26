@@ -10,11 +10,7 @@ namespace CRUDRestApi.Infrastructure
     {
         public static IServiceCollection AddAppDbContext(this IServiceCollection services, string connstring)
         {
-            services.AddDbContext<AppDbContext>(opt =>
-            {
-                opt.UseSqlServer(connstring);
-                opt.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-            });
+            services.AddDbContext<AppDbContext>(opt => opt.UseSqlServer(connstring));
             return services;
         }
         public static IServiceCollection AddGenericRepository(this IServiceCollection services)

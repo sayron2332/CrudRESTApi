@@ -17,21 +17,19 @@ namespace CRUDRestApi.Infrastructure.Repository
             _dbSet = context.Set<TEntity>();
         }
 
-        public async Task<IEnumerable<TEntity>> GetAllAsync()
+        public async Task<TEntity?> GetById(int id)
         {
-            return await _dbSet.ToListAsync();
+            return await _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public async Task<TEntity?> GetById(object id)
+        private IQueryable<TEntity> ApplySpecification(ISpecification<TEntity> specification)
         {
-            return await _dbSet.FindAsync(id);
+            return SpecificationEvaluator.Default.GetQuery(_dbSet.AsNoTracking(), specification);
         }
-
-        public IQueryable<TEntity> ApplySpecification(ISpecification<TEntity> specification)
+        public async Task<IEnumerable<TEntity>> GetListBySpec(ISpecification<TEntity> specification)
         {
-            return SpecificationEvaluator.Default.GetQuery(_dbSet.AsQueryable(), specification);
+            return await ApplySpecification(specification).ToListAsync();
         }
-
         public async Task<TEntity?> GetItemBySpec(ISpecification<TEntity> specification)
         {
             return await ApplySpecification(specification).FirstOrDefaultAsync();
@@ -42,33 +40,29 @@ namespace CRUDRestApi.Infrastructure.Repository
             await _dbSet.AddAsync(entity);
         }
 
-        public Task Update(TEntity entity)
+        public void Update(TEntity entity)
         {
-            var entry = _context.Entry(entity);
-            if (entry.State == EntityState.Detached)
-                _dbSet.Attach(entity);
-            entry.State = EntityState.Modified;
-            return Task.CompletedTask;
+            _dbSet.Update(entity);
         }
 
-        public Task Delete(TEntity entity)
+        public void Delete(TEntity entity)
         {
             if (_context.Entry(entity).State == EntityState.Detached)
                 _dbSet.Attach(entity);
             _dbSet.Remove(entity);
-            return Task.CompletedTask;
         }
 
         public async Task Delete(object id)
         {
             var entity = await _dbSet.FindAsync(id);
             if (entity != null)
-               await Delete(entity);
+                Delete(entity);
         }
 
         public async Task Save()
         {
             await _context.SaveChangesAsync();
         }
+
     }
 }
